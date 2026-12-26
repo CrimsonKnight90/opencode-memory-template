@@ -4,7 +4,7 @@ description: Protocolo de memoria a largo plazo para proyectos OpenCode. Lee .me
 license: MIT
 compatibility: Requires the project to contain a .memory/ directory with CORTEX.md and the templates. No external runtimes required; uses only file read/write.
 metadata:
-  author: <tu-usuario>
+  author: CrimsonKnight90
   version: "0.1.0"
   opencode/autoinvoke: true
 allowed-tools: read, write, edit, bash

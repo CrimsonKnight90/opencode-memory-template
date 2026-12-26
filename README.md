@@ -1,4 +1,4 @@
-# Memoria
+# opencode-memory-template
 
 Plantilla de memoria a largo plazo para proyectos gestionados con OpenCode.
 
@@ -10,6 +10,7 @@ Plantilla de memoria a largo plazo para proyectos gestionados con OpenCode.
 - `.memory/decisions.md` — decisiones durables.
 - `.memory/lessons.md` — errores a no repetir.
 - `.memory/archive/` — neuronas obsoletas o sesiones antiguas.
+- `skill/long-term-memory/SKILL.md` — skill instalable con `opencode/autoinvoke: true`.
 
 ## Uso en un proyecto
 
@@ -18,13 +19,11 @@ Plantilla de memoria a largo plazo para proyectos gestionados con OpenCode.
 3. Copia el bloque `## Long-term memory` de `AGENTS.md` en el `AGENTS.md` del proyecto.
 4. Reinicia OpenCode. La IA leerá `.memory/CORTEX.md` al inicio de cada sesión.
 
-## Idioma
+## Skill instalable
 
-- Estructura y encabezados: inglés (menos tokens, consistencia).
-- Contenido de neuronas/sesiones: español (comodidad al escribir).
+El repositorio incluye una skill instalable en `skill/long-term-memory/SKILL.md`.
 
-## Notas
+Para instalarla en un proyecto con OpenCode:
 
-- En esta plantilla, `.memory/` **sí** está versionado. En los proyectos destino, se ignora con `.gitignore`.
-- `neurons/_example.md` y `neurons/_template.md` son ilustrativos; no son neuronas reales y no deben listarse en el índice de `CORTEX.md`.
-- `archive/` se mantiene con un `.gitkeep` para que git versione la carpeta vacía.
+```bash
+npx add-skill CrimsonKnight90/opencode-memory-template --skill long-term-memory -a opencode
