@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires the project to contain a .memory/ directory with CORTEX.md and the templates. No external runtimes required; uses only file read/write. The skill ships a copy of the memory structure in assets/memory/ for bootstrapping new projects.
 metadata:
   author: CrimsonKnight90
-  version: "0.2.0"
+  version: "0.2.1"
   opencode/autoinvoke: true
 allowed-tools: read, write, edit, bash
 ---
@@ -18,13 +18,27 @@ Protocolo de memoria a largo plazo para proyectos gestionados con OpenCode. La m
 
 Si el usuario pide inicializar o activar la memoria en este proyecto, o si detectas que falta `.memory/CORTEX.md` o que `AGENTS.md` no contiene el bloque `## Long-term memory`, ejecuta este bootstrap (solo tras confirmación del usuario):
 
-1. **Copia la estructura de memoria.** Copia el contenido de `assets/memory/` de esta skill a `.memory/` en la raíz del proyecto (si `.memory/` no existe). La ruta de `assets/memory/` es relativa a la carpeta de la skill instalada. Busca en estas ubicaciones, en orden:
+1. **Copia la estructura de memoria.** Crea `.memory/` en la raíz del proyecto si no existe. Para copiar `assets/memory/`, **prefiere leer cada archivo con la herramienta `read` y escribirlo con `write`** en `.memory/<ruta-relativa>` (es más fiable entre Windows/Linux/macOS que los comandos de shell con wildcards como `Copy-Item .memory\*` o `cp -r`). Asegúrate de crear explícitamente los directorios necesarios (`archive/`, `neurons/`, `sessions/`) y el archivo vacío `.memory/archive/.gitkeep`.
+
+   Archivos mínimos que deben quedar creados en `.memory/`:
+   - `.memory/CORTEX.md`
+   - `.memory/decisions.md`
+   - `.memory/lessons.md`
+   - `.memory/archive/.gitkeep` (vacío)
+   - `.memory/neurons/_example.md`
+   - `.memory/neurons/_template.md`
+   - `.memory/sessions/_template.md`
+
+   Busca `assets/memory/` en estas ubicaciones, en orden:
    - Global (instalación con `npx skills add`): `~/.agents/skills/long-term-memory/assets/memory/` (en Windows vía bash: `$HOME/.agents/skills/long-term-memory/assets/memory/`)
    - Global OpenCode: `~/.config/opencode/skills/long-term-memory/assets/memory/`
    - Proyecto: `.opencode/skills/long-term-memory/assets/memory/`
    - Proyecto alternativo: `.agents/skills/long-term-memory/assets/memory/`
-   Si no encuentras `assets/memory/`, informa al usuario de que la skill está incompleta y pídele que la reinstale o actualice con `npx skills update -g`. Asegúrate de que exista `.memory/archive/` (con `.gitkeep` si está vacía).
+
+   Si no encuentras `assets/memory/`, informa al usuario de que la skill está incompleta y pídele que la reinstale o actualice con `npx skills update -g`. Si algún archivo individual falta en `assets/`, no inventes contenido vacío: informa del archivo faltante.
+
 2. **Actualiza `.gitignore`.** Añade `.memory/` al `.gitignore` del proyecto (créalo si no existe; comprueba antes que la línea `.memory/` no esté ya para no duplicarla).
+
 3. **Actualiza `AGENTS.md`.** Asegúrate de que `AGENTS.md` en la raíz contiene el siguiente bloque. Si no existe el archivo, créalo con este contenido. Si existe, añade el bloque al final sin borrar lo que ya haya:
 
 ````markdown
