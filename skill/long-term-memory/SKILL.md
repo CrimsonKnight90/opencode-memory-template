@@ -1,11 +1,11 @@
 ---
 name: Long-term Memory
-description: Protocolo de memoria a largo plazo para proyectos OpenCode. Lee .memory/CORTEX.md al inicio de sesión, escribe sesiones, neuronas, decisiones y lecciones según corresponda. Úsala cuando el usuario pida mantener memoria del proyecto, registrar decisiones, documentar aprendizajes o consultar conocimiento persistente.
+description: Protocolo de memoria a largo plazo para proyectos OpenCode. Inicializa la estructura .memory/ y el bloque en AGENTS.md si no existen. Lee .memory/CORTEX.md al inicio de sesión, escribe sesiones, neuronas, decisiones y lecciones según corresponda. Úsala cuando el usuario pida inicializar o activar memoria, mantener memoria del proyecto, registrar decisiones, documentar aprendizajes, consultar conocimiento persistente, o pregunte qué aprendimos, qué decidimos o el historial del proyecto.
 license: MIT
-compatibility: Requires the project to contain a .memory/ directory with CORTEX.md and the templates. No external runtimes required; uses only file read/write.
+compatibility: Requires the project to contain a .memory/ directory with CORTEX.md and the templates. No external runtimes required; uses only file read/write. The skill ships a copy of the memory structure in assets/memory/ for bootstrapping new projects.
 metadata:
   author: CrimsonKnight90
-  version: "0.1.0"
+  version: "0.2.0"
   opencode/autoinvoke: true
 allowed-tools: read, write, edit, bash
 ---
@@ -14,62 +14,29 @@ allowed-tools: read, write, edit, bash
 
 Protocolo de memoria a largo plazo para proyectos gestionados con OpenCode. La memoria vive en `.memory/` del proyecto actual (ignorada en git en proyectos destino) y se estructura en cuatro tipos: neuronas, sesiones, decisiones y lecciones.
 
-## 1. When to Use
+## 0. Bootstrap / Initialization
 
-Activa esta skill cuando:
+Si el usuario pide inicializar o activar la memoria en este proyecto, o si detectas que falta `.memory/CORTEX.md` o que `AGENTS.md` no contiene el bloque `## Long-term memory`, ejecuta este bootstrap (solo tras confirmación del usuario):
 
-- El usuario pida "mantener memoria", "recordar", "documentar decisiones" o "registrar aprendizajes".
-- Termine un episodio de trabajo y haya que escribir una entrada de sesión.
-- Aparezca un concepto nuevo y reutilizable que merezca una neurona.
-- Se tome una decisión durable o se descubra un error que no deba repetirse.
-- El usuario pregunte por conocimiento previo del proyecto (decisiones, lecciones, neuronas existentes).
+1. **Copia la estructura de memoria.** Copia el contenido de `assets/memory/` de esta skill a `.memory/` en la raíz del proyecto (si `.memory/` no existe). La ruta de `assets/memory/` es relativa a la carpeta de la skill instalada. Busca en estas ubicaciones, en orden:
+   - Global (instalación con `npx skills add`): `~/.agents/skills/long-term-memory/assets/memory/` (en Windows vía bash: `$HOME/.agents/skills/long-term-memory/assets/memory/`)
+   - Global OpenCode: `~/.config/opencode/skills/long-term-memory/assets/memory/`
+   - Proyecto: `.opencode/skills/long-term-memory/assets/memory/`
+   - Proyecto alternativo: `.agents/skills/long-term-memory/assets/memory/`
+   Si no encuentras `assets/memory/`, informa al usuario de que la skill está incompleta y pídele que la reinstale o actualice con `npx skills update -g`. Asegúrate de que exista `.memory/archive/` (con `.gitkeep` si está vacía).
+2. **Actualiza `.gitignore`.** Añade `.memory/` al `.gitignore` del proyecto (créalo si no existe; comprueba antes que la línea `.memory/` no esté ya para no duplicarla).
+3. **Actualiza `AGENTS.md`.** Asegúrate de que `AGENTS.md` en la raíz contiene el siguiente bloque. Si no existe el archivo, créalo con este contenido. Si existe, añade el bloque al final sin borrar lo que ya haya:
 
-Si el proyecto **no** tiene `.memory/CORTEX.md`, no actúes: informa al usuario de que falta la estructura y sugiérele copiarla desde `opencode-memory-template`.
+````markdown
+## Long-term memory
 
-## 2. Reading Protocol (session start)
+Persistent memory lives in `.memory/` (git-ignored).
 
-1. Lee **solo** `.memory/CORTEX.md`. No leas `neurons/`, `sessions/`, `decisions.md` ni `lessons.md` en bloque.
-2. Si la tarea menciona un tema del índice de neuronas, abre **solo** esa neurona.
-3. Si necesitas una decisión o lección concreta, usa búsqueda por palabra clave en el archivo correspondiente en lugar de leerlo completo.
-4. Nunca cargues neuronas, sesiones, decisiones o lecciones que no estén relacionadas con la tarea actual.
-
-## 3. Writing Protocol (session end)
-
-Al cerrar un episodio de trabajo, decide qué tipo de memoria corresponde:
-
-| Situación | Dónde escribir | Plantilla |
-|---|---|---|
-| Episodio de trabajo terminado | `.memory/sessions/YYYY-MM.md` | `sessions/_template.md` |
-| Concepto nuevo y reutilizable | `.memory/neurons/<slug>.md` | `neurons/_template.md` |
-| Decisión durable | `.memory/decisions.md` | Comentario al final del archivo |
-| Error a no repetir | `.memory/lessons.md` | Comentario al final del archivo |
-
-### Reglas de escritura
-
-- **Sesiones**: append-only. Una entrada por episodio, con el esquema `What / Why / Learned / Files / Next`.
-- **Neuronas**: crea el archivo desde `_template.md`, rellena los campos y **añade su línea al índice de `CORTEX.md`** en la misma sesión. Usa `kebab-case` para el nombre del archivo.
-- **Decisiones**: append-only. Usa el formato `Decision / Reason / Consequence`.
-- **Lecciones**: append-only. Usa el formato `Trap / Fix / Context`.
-- **Promoción**: si un `Learned` de una sesión es lo bastante general, conviértelo en neurona. Si tres lecciones apuntan al mismo patrón, propón fusionarlas en una neurona o en una regla de `AGENTS.md`.
-- **No escribas** en `archive/` salvo que estés archivando una neurona obsoleta o un archivo de sesión antiguo (>50 KB).
-
-## 4. Lifecycle Rules
-
-Consulta la tabla de ciclo de vida en `.memory/CORTEX.md` antes de archivar o promocionar. Las reglas clave:
-
-- Neurona: se archiva si lleva >6 meses sin referencias o el concepto desaparece.
-- Sesión: nunca se actualiza; si el archivo mensual supera ~50 KB, se mueve a `archive/`.
-- Decisión: nunca se borra; si queda superseded, se añade una nota.
-- Lección: se marca como promovida cuando se convierte en neurona o regla.
-
-## 5. Language Convention
-
-- **Estructura y encabezados**: inglés (menos tokens, consistencia).
-- **Contenido de neuronas y sesiones**: español (comodidad del usuario al escribirlas).
-- **Comentarios de plantilla**: pueden ir en español o inglés, pero sé consistente dentro de cada archivo.
-
-## 6. Safety
-
-- No leas ni escribas fuera de `.memory/` salvo que el usuario lo pida explícitamente.
-- No hagas `git add` ni `git commit` de `.memory/` en proyectos destino (debe estar en `.gitignore`).
-- Si `.memory/` no existe en el proyecto, no lo crees por tu cuenta: pide al usuario que copie la estructura desde la plantilla.
+- **Before answering any question about the project, its history, or previous decisions**: read `.memory/CORTEX.md` and follow the neuron index.
+- **At session start**: read only `.memory/CORTEX.md`.
+- **During the task**: if the topic is in the neuron index, open only that neuron file.
+- **When an episode ends**: append an entry to `.memory/sessions/YYYY-MM.md` using the What/Why/Learned/Files/Next schema.
+- **New reusable concept**: create `.memory/neurons/<slug>.md` from `.memory/neurons/_template.md` and add its line to the `.memory/CORTEX.md` index.
+- **Durable decision**: append to `.memory/decisions.md`.
+- **Mistake to avoid**: append to `.memory/lessons.md`.
+- **Never read** neurons, sessions, decisions, or lessons unrelated to the current task.
