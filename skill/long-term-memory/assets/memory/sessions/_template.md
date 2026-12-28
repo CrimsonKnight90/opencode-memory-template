@@ -1,6 +1,6 @@
-# Sessions — YYYY-MM
+# Sessions — YYYY-MM-DD
 
-## YYYY-MM-DD — <título corto>
+## HH:MM — <título corto>
 
 - **What**: resumen en una frase de lo que se hizo.
 - **Why**: el problema o necesidad que lo motivó.
